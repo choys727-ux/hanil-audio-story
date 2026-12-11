@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  LISTENER
+  CREATOR
+  SUPER_ADMIN
+}
+
+enum LanguageCode {
+  KO
+  JA
+}
+
+model User {
+  id            String            @id @default(cuid())
+  email         String?           @unique
+  phone         String?           @unique
+  nickname      String
+  passwordHash  String?
+  preferredLang LanguageCode      @default(KO)
+  role          UserRole          @default(LISTENER)
+  comments      Comment[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  creatorProfile Creator?
+  favorites      FavoriteCreator[]
+  listenHistory  ListenHistory[]
+}
+
+model Creator {
+  id          String            @id @default(cuid())
+  userId      String            @unique
+  user        User              @relation(fields: [userId], references: [id])
+  avatarEmoji String            @default("🎙️")
+  avatarUrl   String?
+  nameKo      String
+  nameJa      String
+  regionKo    String
+  regionJa    String
+  seriesKo    String
+  seriesJa    String
+  bioKo       String            @db.Text
+  bioJa       String            @db.Text
+  isVerified  Boolean           @default(false)
+  createdAt   DateTime          @default(now())
+
+  episodes    Episode[]
+  fans        FavoriteCreator[]
+}
+
+model Episode {
+  id            String          @id @default(cuid())
+  creatorId     String
+  creator       Creator         @relation(fields: [creatorId], references: [id])
+  epNum         Int
+  origLang      LanguageCode
+  titleKo       String
+  titleJa       String
+  audioUrl      String
+  imageUrls     String[]       @default([])
+  durationSec   Int
+  fileSizeBytes Int?
+  isPublic      Boolean         @default(false)
+  playCount     Int             @default(0)
+  likeCount   Int       @default(0)
+  comments    Comment[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  scripts       EpisodeScript[]
+  listenLogs    ListenLog[]
+  histories     ListenHistory[]
+
+  @@index([isPublic, createdAt])
+  @@index([creatorId, epNum])
+}
+
+model EpisodeScript {
+  id        String  @id @default(cuid())
+  episodeId String
+  episode   Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  lineOrder Int
+  origText  String  @db.Text
+  transText String  @db.Text
+  startSec  Int?
+
+  @@index([episodeId, lineOrder])
+}
+
+model FavoriteCreator {
+  userId    String
+  creatorId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  creator   Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@id([userId, creatorId])
+}
+
+model ListenHistory {
+  userId          String
+  episodeId       String
+  lastPositionSec Int      @default(0)
+  isCompleted     Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  episode         Episode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, episodeId])
+}
+
+model ListenLog {
+  id         String   @id @default(cuid())
+  episodeId  String
+  episode    Episode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  sessionId  String
+  utmSource  String?
+  eventType  String
+  watchedSec Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt, eventType])
+}
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  episodeId String
+  episode   Episode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([episodeId, createdAt])
+}

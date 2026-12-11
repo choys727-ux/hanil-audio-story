@@ -1,0 +1,69 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Local env & secrets
+.env
+.env*.local
+
+# Dependencies & Next.js build
+/node_modules
+/.next
+/out
+
+# Local SQLite DB & backup files
+/prisma/*.db
+/prisma/*.db-journal
+/prisma/*.bak
+/data/
+
+# Local test uploads (실서비스는 Supabase Storage 사용)
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Local agent/editor configuration and diagnostic files
+/.agents/
+/.claude/
+/.cursor/
+/.devin/
+/.codex/
+/.aws/
+*.log
